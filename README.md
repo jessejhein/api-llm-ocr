@@ -30,15 +30,14 @@ NASA Apollo 17 flight docs — mixed orientations, messy layouts — converted t
 
 ## cost
 
-using OpenAI as an example (~1,500 tokens/page average):
+~1,500 tokens/page average. works with any OpenAI-compatible vision API — set `OPENAI_BASE_URL` and `OPENAI_MODEL`.
 
-| model | cost per 1,000 pages |
+| provider/model | cost per 1,000 pages |
 |:---|:---|
-| GPT-4o | ~$15 |
-| GPT-4o mini | ~$8 |
-| batch API | ~$4 |
-
-works with any OpenAI-compatible vision API. swap the endpoint and model in config.
+| Chutes — `rednote-hilab/dots.ocr` | ~$0.02 |
+| Chutes — `Qwen/Qwen2.5-VL-72B-Instruct-TEE` | ~$0.23 |
+| Chutes — `Qwen/Qwen3-VL-235B-A22B-Instruct` | ~$0.45 |
+| OpenAI — GPT-4o | ~$15 |
 
 ## install
 
@@ -56,17 +55,25 @@ pip install -r requirements.txt
 create a `.env` file:
 
 ```env
-# required
+# required — works with any OpenAI-compatible provider
 OPENAI_API_KEY=your_api_key
-AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
-OPENAI_DEPLOYMENT_ID=your_vision_model_deployment
+OPENAI_BASE_URL=https://llm.chutes.ai/v1
+OPENAI_MODEL=Qwen/Qwen3-VL-235B-A22B-Instruct
 
 # optional
-OPENAI_API_VERSION=gpt-4o
 BATCH_SIZE=1
 MAX_CONCURRENT_OCR_REQUESTS=5
 MAX_CONCURRENT_PDF_CONVERSION=4
 ```
+
+swap `OPENAI_BASE_URL` and `OPENAI_MODEL` for any compatible provider:
+
+| provider | base URL | example model |
+|:---|:---|:---|
+| Chutes | `https://llm.chutes.ai/v1` | `Qwen/Qwen3-VL-235B-A22B-Instruct` |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o` |
+| Together | `https://api.together.xyz/v1` | `meta-llama/Llama-3.2-90B-Vision-Instruct-Turbo` |
+| Ollama | `http://localhost:11434/v1` | `llava` |
 
 ### run
 
@@ -93,8 +100,7 @@ curl -X POST "http://127.0.0.1:8000/ocr" \
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/ocr" \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://example.com/document.pdf"}'
+  -F "url=https://example.com/document.pdf"
 ```
 
 ### response
@@ -129,10 +135,9 @@ curl http://127.0.0.1:8000/health
 
 | variable | default | description |
 |:---|:---|:---|
-| `OPENAI_API_KEY` | — | API key |
-| `AZURE_OPENAI_ENDPOINT` | — | endpoint URL |
-| `OPENAI_DEPLOYMENT_ID` | — | vision model deployment ID |
-| `OPENAI_API_VERSION` | `gpt-4o` | API version |
+| `OPENAI_API_KEY` | — | API key for your provider |
+| `OPENAI_BASE_URL` | — | provider API base URL |
+| `OPENAI_MODEL` | — | vision model name (must support image input) |
 | `BATCH_SIZE` | `1` | pages per OCR request (1-10). higher = faster, less accurate |
 | `MAX_CONCURRENT_OCR_REQUESTS` | `5` | parallel OCR calls |
 | `MAX_CONCURRENT_PDF_CONVERSION` | `4` | parallel page renders. match your CPU cores |
@@ -174,12 +179,13 @@ swift_ocr/
 
 | problem | fix |
 |:---|:---|
-| missing env vars | check `.env` has `OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `OPENAI_DEPLOYMENT_ID` |
+| missing env vars | check `.env` has `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` |
 | 429 rate limits | reduce `MAX_CONCURRENT_OCR_REQUESTS` or `BATCH_SIZE` |
 | timeout errors | large PDFs take time — backoff is built in |
 | garbled output | make sure your PDF isn't password-protected or corrupted |
 | tables misformatted | try `BATCH_SIZE=1` for complex tables |
-| failed to init client | verify endpoint format: `https://your-resource.openai.azure.com/` |
+| failed to init client | verify base URL format: `https://your-provider.com/v1` |
+| model rejects images | ensure model supports vision/image input — not all models do |
 
 ## license
 

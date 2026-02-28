@@ -30,11 +30,10 @@ class Settings(BaseSettings):
     app_version: str = Field(default="2.0.0", description="Application version")
     debug: bool = Field(default=False, description="Enable debug mode")
     
-    # OpenAI / Azure OpenAI Configuration
-    openai_api_key: str = Field(..., description="OpenAI API key")
-    azure_openai_endpoint: str = Field(..., description="Azure OpenAI endpoint URL")
-    openai_deployment_id: str = Field(..., description="OpenAI deployment/model ID")
-    openai_api_version: str = Field(default="2024-02-15-preview", description="OpenAI API version")
+    # LLM Provider Configuration (OpenAI-compatible)
+    openai_api_key: str = Field(..., description="API key for your LLM provider")
+    openai_base_url: str = Field(..., description="Provider API base URL (e.g. https://llm.chutes.ai/v1)")
+    openai_model: str = Field(..., description="Vision model name (must support image input)")
     
     # OCR Configuration
     batch_size: int = Field(
@@ -74,12 +73,12 @@ class Settings(BaseSettings):
     host: str = Field(default="0.0.0.0", description="Server host")
     port: int = Field(default=8000, ge=1, le=65535, description="Server port")
     
-    @field_validator("azure_openai_endpoint")
+    @field_validator("openai_base_url")
     @classmethod
-    def validate_endpoint(cls, v: str) -> str:
-        """Ensure endpoint has proper format."""
+    def validate_base_url(cls, v: str) -> str:
+        """Ensure base URL has proper format."""
         if not v.startswith(("http://", "https://")):
-            raise ValueError("Azure OpenAI endpoint must start with http:// or https://")
+            raise ValueError("OpenAI base URL must start with http:// or https://")
         return v.rstrip("/")
     
     @property

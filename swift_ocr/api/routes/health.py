@@ -34,8 +34,8 @@ async def health_check(settings: SettingsDep) -> HealthResponse:
         timestamp=datetime.utcnow(),
         openai_configured=bool(
             settings.openai_api_key
-            and settings.azure_openai_endpoint
-            and settings.openai_deployment_id
+            and settings.openai_base_url
+            and settings.openai_model
         ),
     )
 

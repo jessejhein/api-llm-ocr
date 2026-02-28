@@ -1,13 +1,13 @@
 """
-OCR service using OpenAI Vision API.
+OCR service using OpenAI-compatible Vision API.
 
-Handles text extraction from images using GPT-4 Vision.
+Handles text extraction from images using a vision-capable LLM.
 """
 
 import asyncio
 from typing import List, Optional
 
-from openai import AsyncAzureOpenAI, OpenAIError
+from openai import AsyncOpenAI, OpenAIError
 
 from swift_ocr.config import Settings
 from swift_ocr.core.exceptions import OCRProcessingError, RateLimitError
@@ -53,15 +53,14 @@ class OCRService:
             settings: Application settings
         """
         self.settings = settings
-        self._client: Optional[AsyncAzureOpenAI] = None
-    
+        self._client: Optional[AsyncOpenAI] = None
+
     @property
-    def client(self) -> AsyncAzureOpenAI:
-        """Get or create the OpenAI client (lazy initialization)."""
+    def client(self) -> AsyncOpenAI:
+        """Get or create the OpenAI-compatible client (lazy initialization)."""
         if self._client is None:
-            self._client = AsyncAzureOpenAI(
-                azure_endpoint=self.settings.azure_openai_endpoint,
-                api_version=self.settings.openai_api_version,
+            self._client = AsyncOpenAI(
+                base_url=self.settings.openai_base_url,
                 api_key=self.settings.openai_api_key,
             )
         return self._client
@@ -168,7 +167,7 @@ class OCRService:
         
         try:
             response = await self.client.chat.completions.create(
-                model=self.settings.openai_deployment_id,
+                model=self.settings.openai_model,
                 messages=messages,
                 temperature=self.settings.ocr_temperature,
                 max_tokens=self.settings.ocr_max_tokens,

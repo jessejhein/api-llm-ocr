@@ -34,7 +34,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     
     logger.info(f"Starting api-llm-ocr v{__version__}")
     logger.info(f"Debug mode: {settings.debug}")
-    logger.info(f"OpenAI endpoint: {settings.azure_openai_endpoint}")
+    logger.info(f"LLM provider base URL: {settings.openai_base_url}")
+    logger.info(f"LLM model: {settings.openai_model}")
     logger.info(f"Batch size: {settings.batch_size}")
     logger.info(f"Max concurrent OCR requests: {settings.max_concurrent_ocr_requests}")
     
